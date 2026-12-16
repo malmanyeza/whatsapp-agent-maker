@@ -77,9 +77,11 @@ if (!supabaseUrl || !supabaseKey) {
 const supabase = createClient(supabaseUrl, supabaseKey, { global: { fetch: supabaseFetch } });
 
 // Static Files
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-app.use(express.static(path.join(__dirname, 'dist')));
+const __filename = import.meta.url ? fileURLToPath(import.meta.url) : process.cwd();
+const __dirname = import.meta.url ? path.dirname(__filename) : process.cwd();
+if (!isServerless) {
+    app.use(express.static(path.join(__dirname, 'dist')));
+}
 
 // --- Utility: Upload Buffer to Supabase Storage ---
 async function uploadPDF(pdfBuffer, fileName) {
