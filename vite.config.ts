@@ -12,6 +12,20 @@ export default defineConfig(({ mode }) => ({
       "cerebrospinal-zula-puerperal.ngrok-free.dev",
       "c13249d839b83af04d74b732ebd7e180.serveousercontent.com",
     ],
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+      "/terms": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+      "/privacy": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {

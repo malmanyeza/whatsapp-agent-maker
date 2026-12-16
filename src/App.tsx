@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import CreateChatbot from "./pages/CreateChatbot";
 import Products from "./pages/Products";
 import Conversations from "./pages/Conversations";
+import SocialPosts from "./pages/SocialPosts";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => (
             <Route path="/edit/:id" element={<CreateChatbot />} />
             <Route path="/products/:chatbotId" element={<Products />} />
             <Route path="/conversations/:chatbotId" element={<Conversations />} />
+            <Route path="/posts/:chatbotId" element={<SocialPosts />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -1,0 +1,22 @@
+services:
+  waha:
+    image: devlikeapro/waha:arm
+    container_name: waha
+    restart: unless-stopped
+    ports:
+      - "3005:3000"
+    env_file:
+      - .env
+    environment:
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      - WAHA_DASHBOARD_ENABLED=true
+      - WAHA_DASHBOARD_USERNAME=admin
+      - WAHA_DASHBOARD_PASSWORD=${WAHA_DASHBOARD_PASSWORD:-waha-local-dev}
+      - WAHA_API_KEY=${WAHA_API_KEY}
+      - WHATSAPP_HOOK_URL=http://host.docker.internal:3000/webhook/waha
+      - WHATSAPP_HOOK_EVENTS=message
+      - WHATSAPP_START_SESSION=default
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./waha_sessions:/app/.sessions

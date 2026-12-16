@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,9 @@ import {
   Loader2,
   Send,
   Inbox,
-  AlertTriangle
+  AlertTriangle,
+  QrCode,
+  Share2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -23,6 +26,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useChatbotStats } from "@/hooks/useChatbotStats";
+import WhatsAppConnectDialog from "./WhatsAppConnectDialog";
+import SocialChannelsDialog from "./SocialChannelsDialog";
 
 interface ChatbotCardProps {
   id: string;
@@ -65,6 +70,8 @@ const ChatbotCard = ({
   children,
 }: ChatbotCardProps) => {
   const navigate = useNavigate();
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
   const statusInfo = statusConfig[status];
   const isRunning = status === "connected";
   const { data: stats, isLoading: statsLoading } = useChatbotStats(id);
@@ -212,6 +219,26 @@ const ChatbotCard = ({
           </Button>
         </div>
 
+        {/* Omnichannel Connect Actions */}
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setConnectOpen(true)}
+          >
+            <QrCode className="h-4 w-4 mr-1.5" />
+            WhatsApp (QR)
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setSocialOpen(true)}
+          >
+            <Share2 className="h-4 w-4 mr-1.5" />
+            FB / IG / TikTok
+          </Button>
+        </div>
+
         {/* Extra Actions */}
         {children && (
           <div className="pt-2 border-t border-border/50">
@@ -219,6 +246,19 @@ const ChatbotCard = ({
           </div>
         )}
       </CardContent>
+
+      <WhatsAppConnectDialog
+        open={connectOpen}
+        onOpenChange={setConnectOpen}
+        chatbotId={id}
+        companyName={companyName}
+      />
+      <SocialChannelsDialog
+        open={socialOpen}
+        onOpenChange={setSocialOpen}
+        chatbotId={id}
+        companyName={companyName}
+      />
     </Card>
   );
 };

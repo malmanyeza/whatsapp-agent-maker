@@ -5,7 +5,7 @@ import ChatbotCard from "@/components/dashboard/ChatbotCard";
 import EmptyState from "@/components/dashboard/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Loader2, ShoppingBag } from "lucide-react";
+import { Plus, Search, Loader2, ShoppingBag, Film } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useChatbots } from "@/hooks/useChatbots";
 import { useState } from "react";
@@ -116,11 +116,18 @@ const Dashboard = () => {
                     onToggleStatus={handleToggleStatus}
                     isTogglingStatus={togglingId === bot.id}
                   >
-                    <Button variant="outline" size="sm" className="w-full mt-2" asChild>
-                      <Link to={`/products/${bot.id}`}>
-                        <ShoppingBag className="mr-2 h-3 w-3" /> Manage Inventory
-                      </Link>
-                    </Button>
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to={`/products/${bot.id}`}>
+                          <ShoppingBag className="mr-1.5 h-3 w-3" /> Inventory
+                        </Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to={`/posts/${bot.id}`}>
+                          <Film className="mr-1.5 h-3 w-3" /> Posts & Reels
+                        </Link>
+                      </Button>
+                    </div>
                   </ChatbotCard>
                 </div>
               ))}

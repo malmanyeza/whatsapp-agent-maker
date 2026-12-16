@@ -1,4 +1,9 @@
 
+/**
+ * Minimal Supabase Edge Function fallback webhook.
+ * NOTE: `server.js` is the primary production webhook (supports tool calling,
+ * authoritative PDF quotes, product images, Meta signature verification, and human handover).
+ */
 import { serve } from "std/http/server.ts";
 import { createClient } from "@supabase/supabase-js";
 
@@ -23,12 +28,18 @@ serve(async (req) => {
 
         if (method === "GET") {
             // Verification request
+            const verifyToken = Deno.env.get("VERIFY_TOKEN");
+            if (!verifyToken) {
+                console.error("VERIFY_TOKEN environment variable is not set");
+                return new Response("Server Misconfigured", { status: 500, headers: corsHeaders });
+            }
+
             const urlParams = new URL(url).searchParams;
             const mode = urlParams.get("hub.mode");
             const token = urlParams.get("hub.verify_token");
             const challenge = urlParams.get("hub.challenge");
 
-            if (mode === "subscribe" && token === "vibecode") {
+            if (mode === "subscribe" && token === verifyToken) {
                 console.log("WEBHOOK_VERIFIED");
                 return new Response(challenge, { status: 200, headers: corsHeaders });
             } else {
