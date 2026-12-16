@@ -128,21 +128,25 @@ export async function exchangeMetaCodeForPages({ code, appId, appSecret, redirec
         }
     }
 
+    const subscribeMetaObject = async (entityId, subscribedFields, accessToken, label) => {
+        try {
+            const subRes = await fetch(
+                `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(entityId)}/subscribed_apps?subscribed_fields=${encodeURIComponent(subscribedFields)}&access_token=${encodeURIComponent(accessToken)}`,
+                { method: 'POST' }
+            );
+            const subData = await subRes.json().catch(() => null);
+            if (!subRes.ok || subData?.error) {
+                console.warn(`[META] Could not subscribe ${label} ${entityId}:`, subData?.error?.message || subRes.status);
+            }
+        } catch (subErr) {
+            console.warn(`[META] Could not subscribe ${label} ${entityId}:`, subErr.message);
+        }
+    };
+
     const results = [];
     for (const page of pages) {
         if (page.id && page.access_token) {
-            try {
-                const subRes = await fetch(
-                    `https://graph.facebook.com/${GRAPH_VERSION}/${page.id}/subscribed_apps?subscribed_fields=messages,feed&access_token=${encodeURIComponent(page.access_token)}`,
-                    { method: 'POST' }
-                );
-                const subData = await subRes.json().catch(() => null);
-                if (!subRes.ok || subData?.error) {
-                    console.warn(`[META] Could not subscribe page ${page.id}:`, subData?.error?.message || subRes.status);
-                }
-            } catch (subErr) {
-                console.warn(`[META] Could not subscribe page ${page.id}:`, subErr.message);
-            }
+            await subscribeMetaObject(page.id, 'messages,feed', page.access_token, 'page');
 
             results.push({
                 platform: 'facebook',
@@ -156,6 +160,8 @@ export async function exchangeMetaCodeForPages({ code, appId, appSecret, redirec
                 : (page.connected_instagram_account?.id ? page.connected_instagram_account : null);
 
             if (ig?.id) {
+                await subscribeMetaObject(ig.id, 'messages,comments', page.access_token, 'instagram');
+
                 results.push({
                     platform: 'instagram',
                     external_account_id: ig.id,
