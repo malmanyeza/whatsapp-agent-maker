@@ -77,10 +77,10 @@ if (!supabaseUrl || !supabaseKey) {
 const supabase = createClient(supabaseUrl, supabaseKey, { global: { fetch: supabaseFetch } });
 
 // Static Files
-const __filename = import.meta.url ? fileURLToPath(import.meta.url) : process.cwd();
-const __dirname = import.meta.url ? path.dirname(__filename) : process.cwd();
+const currentFilename = import.meta.url ? fileURLToPath(import.meta.url) : process.cwd();
+const currentDirname = import.meta.url ? path.dirname(currentFilename) : process.cwd();
 if (!isServerless) {
-    app.use(express.static(path.join(__dirname, 'dist')));
+    app.use(express.static(path.join(currentDirname, 'dist')));
 }
 
 // --- Utility: Upload Buffer to Supabase Storage ---
@@ -2724,7 +2724,7 @@ app.get('/privacy', (_req, res) => {
 // Express 5 requires proper regex or named parameters for wildcards
 // Using a RegExp object avoids string parsing issues with path-to-regexp
 app.get(/.*/, (req, res) => {
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    res.sendFile(path.join(currentDirname, 'dist', 'index.html'));
 });
 
 if (!isServerless) {
